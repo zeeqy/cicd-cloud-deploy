@@ -1,0 +1,5 @@
+bucket       = "fraud-api-tfstate-<account-id>"
+key          = "main/terraform.tfstate"
+region       = "ap-southeast-5"
+use_lockfile = true
+encrypt      = true
