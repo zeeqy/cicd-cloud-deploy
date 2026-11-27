@@ -10,3 +10,5 @@ __pycache__/
 backend.hcl
 crash.log
 .env
+*.tfplan
+tfplan

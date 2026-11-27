@@ -1,9 +1,10 @@
 # cicd-cloud-deploy
 
-**A production-style CI/CD pipeline on AWS for an ML fraud-scoring API: Terraform, GitHub OIDC (no stored keys), staging → manual approval → prod, smoke tests with automatic rollback, all at about US$0/month.**
+**A production-style CI/CD pipeline on AWS for an ML fraud-scoring API: Terraform, GitHub OIDC (no stored keys), staging → manual approval → prod, smoke tests with automatic rollback, designed to run at about US$0/month.**
 
 [![CI](https://github.com/zeeqy/cicd-cloud-deploy/actions/workflows/ci.yml/badge.svg)](https://github.com/zeeqy/cicd-cloud-deploy/actions/workflows/ci.yml)
-[![Deploy](https://github.com/zeeqy/cicd-cloud-deploy/actions/workflows/deploy.yml/badge.svg)](https://github.com/zeeqy/cicd-cloud-deploy/actions/workflows/deploy.yml)
+
+> **Status: built and tested, not deployed yet.** The Terraform, the pipeline, the deploy/rollback scripts and the 34 tests are complete. The CI half (lint, tests, `terraform fmt` + `validate`, Docker build, container smoke test, Trivy scan) runs on every push with no AWS account. The live deploy has not run yet because it needs an AWS account (Free plan), so there is no public URL. Until the AWS role exists, the deploy jobs in `deploy.yml` are **skipped**, not failed.
 
 ```mermaid
 flowchart LR
@@ -56,7 +57,7 @@ python scripts/smoke_test.py http://localhost:8000
 
 ## Limitations
 - **Cold start:** the first request after idle takes several seconds (pandas + LightGBM + SHAP). The smoke test waits it out. A real service would pay for provisioned concurrency or slim down the runtime.
-- **Demo lifespan:** an AWS Free plan account is suspended after 6 months, so the live URL is temporary. The pipeline and Terraform are the deliverable.
+- **Not deployed yet:** no AWS account so far, so the AWS half (ECR push, Lambda aliases, rollback against real AWS) is tested only with a mocked AWS CLI (`app/tests/test_deploy_script.py`). Once deployed, an AWS Free plan account is suspended after 6 months, so any live URL would be temporary. The pipeline and Terraform are the deliverable.
 - **No auth on the API.** It's a public demo, protected only by throttling. Real use would need API keys or a JWT authorizer.
 - **Single account:** staging and prod are aliases in one account. Real teams separate environments by AWS account.
 - **The model is synthetic-data trained** (PaySim). This project is about delivery, not model quality.

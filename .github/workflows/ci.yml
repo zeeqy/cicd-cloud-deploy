@@ -1,11 +1,10 @@
 name: CI
 
-# Pull requests: lint, test, validate Terraform, build the image, smoke test it, scan it.
-# No AWS credentials here: the OIDC role trusts main and the deploy environments only.
+# Every push and PR: lint, test, validate Terraform, build the image, smoke test it, scan it.
+# Needs no AWS account. No AWS credentials here: the OIDC role trusts deploy jobs only.
 on:
   pull_request:
   push:
-    branches-ignore: [main] # main is covered by deploy.yml
 
 permissions:
   contents: read

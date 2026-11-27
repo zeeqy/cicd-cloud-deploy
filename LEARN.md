@@ -1,7 +1,7 @@
 # LEARN: 05 cicd-cloud-deploy
 
 ## 1. What it does
-It takes my fraud-scoring API (project 04) and deploys it to AWS Lambda through a GitHub Actions pipeline. Every pull request is linted, tested, built and security-scanned. Every merge goes to staging automatically and to prod only after I approve it. After each deploy a smoke test hits `/health` and `/predict`, and if it fails the deploy rolls itself back. All infrastructure is Terraform, GitHub logs into AWS without stored keys (OIDC), and the whole thing costs about US$0/month and is removed with one command.
+It takes my fraud-scoring API (project 04) and deploys it to AWS Lambda through a GitHub Actions pipeline. Every pull request is linted, tested, built and security-scanned. Every merge goes to staging automatically and to prod only after I approve it. After each deploy a smoke test hits `/health` and `/predict`, and if it fails the deploy rolls itself back. All infrastructure is Terraform, GitHub logs into AWS without stored keys (OIDC), and it is designed to cost about US$0/month and be removed with one command. Status: the code, tests and CI are done and CI runs without AWS; the live deploy has not run yet because I don't have an AWS account yet.
 
 ## 2. Decisions
 | Decision | Chosen | Alternative | Why |
@@ -46,10 +46,11 @@ It takes my fraud-scoring API (project 04) and deploys it to AWS Lambda through 
 - **"The model is trained on synthetic data."** Say: "This project is about delivery. The model comes from my fraud project, where I discuss PaySim's limits."
 - **"Staging and prod share an account."** Say: "Good enough to show the promotion flow. In production I'd use separate accounts with AWS Organizations."
 - **"Rollback is smoke-test-based, not metric-based."** Say: "It catches broken deploys, not slow regressions. A canary with alarm rollback would catch those."
-- **"The live URL may be gone."** Say: "AWS Free plan accounts last 6 months. The repo, workflows and Terraform are the deliverable, and `first_deploy.sh` recreates it in about 10 minutes."
+- **"It hasn't actually been deployed."** Say it first, before they find it: "The CI half runs on GitHub on every push. The AWS half is written, validated with `terraform validate`, and the rollback logic is tested against a fake AWS CLI, but I haven't run it on a real account yet. That's one `first_deploy.sh` away once I open a Free plan account." Never claim a live URL until one exists.
+- **"The live URL may be gone (after deploying)."** Say: "AWS Free plan accounts last 6 months. The repo, workflows and Terraform are the deliverable, and `first_deploy.sh` recreates it."
 
 ## 6. Resume bullets
-- **[cloud]** Deployed an ML fraud-scoring API to AWS Lambda (container image) behind API Gateway with all infrastructure in Terraform (remote S3 state, native locking), CloudWatch dashboards and alarms, at ~US$0/month under a US$1 budget alarm.
-- **[SWE]** Built a GitHub Actions CI/CD pipeline (lint, 34 tests, Trivy image scan, staging → manual approval → prod) with smoke tests that automatically roll a bad Lambda deploy back to the last good version within seconds.
+- **[cloud]** Wrote the Terraform (remote S3 state, native locking) to run an ML fraud-scoring API on AWS Lambda (container image) behind API Gateway, with CloudWatch dashboards, alarms and a US$1 budget alarm, sized for ~US$0/month. (Change "Wrote" to "Deployed" only after the first real deploy.)
+- **[SWE]** Built a GitHub Actions CI/CD pipeline (lint, 34 tests, Trivy image scan, staging → manual approval → prod) with smoke tests that roll a bad Lambda deploy back to the last good version, verified by tests against a mocked AWS CLI.
 - **[cloud]** Removed long-lived AWS keys from CI by federating GitHub Actions with IAM via OIDC, restricting the least-privilege deploy role to the main branch and two protected environments.
 - **[ML]** Added model versioning for an ML API: versioned artifacts in S3 with sha256 integrity checks before load, selected by config and reported on `/health`, so models ship without code changes.
